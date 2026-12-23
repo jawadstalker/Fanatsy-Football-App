@@ -164,14 +164,14 @@ export function SquadScreen() {
       <View
         ref={pitchRef}
         collapsable={false}
-        className="mx-4 rounded-lg overflow-hidden relative border"
+        className="mx-4 rounded-3xl overflow-hidden relative border-2"
         style={{ height: pitchHeight, borderColor: "rgba(255,255,255,0.22)" }}
       >
         <View className="absolute inset-0 flex-col">
           {Array.from({ length: STRIPE_COUNT }).map((_, i) => (
             <View
               key={i}
-              style={{ flex: 1, backgroundColor: i % 2 === 0 ? "#397448" : "#346B42" }}
+              style={{ flex: 1, backgroundColor: i % 2 === 0 ? "#14A85C" : "#119A53" }}
             />
           ))}
         </View>

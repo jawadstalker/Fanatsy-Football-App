@@ -259,7 +259,7 @@ leaguesRouter.post("/:code/teams/:teamId/transfers", requireAuth, async (req, re
 });
 
 leaguesRouter.post("/:code/teams/:teamId/calculate-points", requireAuth, async (req, res) => {
-  const { gameweek } = req.body as { gameweek?: number };
+  const { gameweek } = req.body as { gameweek: number };
   if (!Number.isInteger(gameweek) || gameweek < 1 || gameweek > 100) return res.status(400).json({ error: "gameweek must be an integer between 1 and 100" });
   const code=req.params.code.toUpperCase();
   const team=getStandings(code).find(t=>t.id===req.params.teamId);

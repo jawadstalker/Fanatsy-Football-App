@@ -44,7 +44,7 @@ type FplPlayer = { id:number; first_name?:string; second_name?:string; web_name?
 type FplTeam = { id:number; name:string };
 
 function normalize(value: string): string {
-  return value.normalize("NFD").replace(/[\\u0300-\\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "");
+  return value.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "");
 }
 
 function playerKey(name: string, team: string): string {
@@ -110,7 +110,7 @@ async function fixtures(league:number,gameweek:number){
   return cached(`fixtures:${league}:${CURRENT_SEASON}:${gameweek}`, FIXTURE_CACHE_MS, async () => {
     const data=await apiGet<{response:Fixture[]}>( "/fixtures",{league,season:CURRENT_SEASON});
     return data.response.filter((fixture) => {
-      const match=fixture.fixture.round?.match(/(\\d+)\\s*$/);
+      const match=fixture.fixture.round?.match(/(\d+)\s*$/);
       return match ? Number(match[1]) === gameweek : false;
     });
   });
@@ -126,7 +126,7 @@ export async function calculateServerGameweekPoints(ids:number[],gameweek:number
     await Promise.all(fs.map(async f=>{
       if(!["FT","AET","PEN"].includes(f.fixture.status?.short??""))return;
       const data=await cached(`fixture-stats:${f.fixture.id}`, PLAYER_STATS_CACHE_MS, () =>
-        apiGet<{response:Array<{team:{id:number;name?:string};players:PlayerStats[]} }>(
+        apiGet<{response:Array<{team:{id:number;name?:string};players:PlayerStats[]}>}>(
           "/fixtures/players",{fixture:f.fixture.id}
         )
       );

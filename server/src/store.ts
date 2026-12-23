@@ -57,7 +57,8 @@ const DATA_FILE = path.resolve(process.env.DATA_FILE ?? "./data.json");
 function readDb(): DbShape {
   if (!fs.existsSync(DATA_FILE)) return { leagues: {}, teams: {}, users: {} };
   try {
-    return JSON.parse(fs.readFileSync(DATA_FILE, "utf-8")) as DbShape;
+    // auth.ts writes the same file, possibly before any league exists.
+    return { leagues: {}, teams: {}, users: {}, ...JSON.parse(fs.readFileSync(DATA_FILE, "utf-8")) } as DbShape;
   } catch {
     return { leagues: {}, teams: {}, users: {} };
   }

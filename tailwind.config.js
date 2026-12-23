@@ -8,16 +8,16 @@ module.exports = {
   theme: {
     extend: {
       colors: {
-        base: "#08110D",
-        surface: "#101C15",
-        elevated: "#17271D",
-        line: "#26382C",
-        turf: "#A3E635",
-        turfdim: "#52752D",
-        gold: "#F4C96B",
-        ink: "#F4F7F1",
-        muted: "#91A397",
-        danger: "#F07868",
+        base: "rgb(var(--base) / <alpha-value>)",
+        surface: "rgb(var(--surface) / <alpha-value>)",
+        elevated: "rgb(var(--elevated) / <alpha-value>)",
+        line: "rgb(var(--line) / <alpha-value>)",
+        turf: "rgb(var(--turf) / <alpha-value>)",
+        turfdim: "rgb(var(--turfdim) / <alpha-value>)",
+        gold: "rgb(var(--gold) / <alpha-value>)",
+        ink: "rgb(var(--ink) / <alpha-value>)",
+        muted: "rgb(var(--muted) / <alpha-value>)",
+        danger: "rgb(var(--danger) / <alpha-value>)",
       },
       fontFamily: {
         display: ["Oswald_500Medium"],

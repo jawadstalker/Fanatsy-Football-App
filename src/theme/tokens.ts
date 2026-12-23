@@ -1,18 +1,9 @@
 import { League } from "@/types";
+import { THEMES } from "./themes";
 
 // Shared visual language for the fantasy matchday experience.
-export const colors = {
-  base: "#08110D",
-  surface: "#101C15",
-  elevated: "#17271D",
-  line: "#26382C",
-  turf: "#A3E635",
-  turfDim: "#52752D",
-  gold: "#F4C96B",
-  ink: "#F4F7F1",
-  muted: "#91A397",
-  danger: "#F07868",
-};
+// Mutable on purpose: the root view remounts when the theme changes.
+export const colors = { ...THEMES.indigo };
 
 export const LEAGUES: League[] = [
   { id: "epl", label: "Premier League", color: "#8B5CF6" },

@@ -4,6 +4,8 @@ import { Star } from "lucide-react-native";
 import Svg, { Path, Rect } from "react-native-svg";
 import { colors, leagueColor } from "@/theme/tokens";
 import { SquadPlayer } from "@/types";
+import Animated, { ZoomIn } from "react-native-reanimated";
+import { usePrefsStore } from "@/store/usePrefsStore";
 
 type KitColors = { primary: string; secondary: string; striped?: boolean };
 
@@ -55,28 +57,27 @@ export function PlayerChip({
   onPress: () => void;
   highlight?: boolean;
 }) {
+  const motion = usePrefsStore((s) => s.motion);
   return (
-    <View
+    <Animated.View
+      entering={motion ? ZoomIn.springify().damping(12).delay((p.y ?? 50) * 4 + (p.x ?? 50)) : undefined}
       className="absolute items-center"
       style={{
         left: `${p.x ?? 50}%`,
         top: `${p.y ?? 50}%`,
-        transform: [{ translateX: -21 }, { translateY: -21 }],
+        marginLeft: -35,
+        marginTop: -30,
+        width: 70,
       }}
     >
       <View className="relative">
-        <Pressable onPress={onPress} onLongPress={onPressViceCaptain}>
-          <View
-            className="w-[46px] h-[46px] rounded-xl items-center justify-center"
-            style={{
-              backgroundColor: "rgba(13,21,18,0.78)",
-              borderWidth: highlight ? 2 : 1,
-              borderColor: highlight ? colors.gold : leagueColor(p.league),
-              shadowColor: "#000",
-              shadowOpacity: 0.25,
-              shadowRadius: 3,
-            }}
-          >
+        <Pressable
+          onPress={onPress}
+          onLongPress={onPressViceCaptain}
+          accessibilityLabel={`${p.name}, ${p.pts} points`}
+          style={({ pressed }) => ({ transform: [{ scale: pressed ? 0.9 : 1 }] })}
+        >
+          <View className="w-[46px] h-[42px] items-center justify-end" style={highlight ? { borderWidth: 2, borderRadius: 12, borderColor: colors.gold } : undefined}>
             <KitBadge club={p.club} league={p.league} position={p.pos} />
           </View>
         </Pressable>
@@ -99,14 +100,14 @@ export function PlayerChip({
           </View>
         )}
       </View>
-      <Pressable onPress={onPress}>
-        <View className="mt-1 px-1.5 py-0.5 rounded-sm">
-          <Text numberOfLines={1} className="text-[10px] font-body-medium text-ink text-center" style={{ maxWidth: 76 }}>{p.name}</Text>
+      <Pressable onPress={onPress} className="w-[70px]">
+        <View className="bg-white rounded-t-md px-1">
+          <Text numberOfLines={1} className="text-[10px] font-body-medium text-center" style={{ color: "#14163A" }}>{p.name}</Text>
         </View>
-        <Text className="text-[10px] font-body-medium mt-0.5 text-center" style={{ color: colors.gold }}>
-          {p.pts} pts
-        </Text>
+        <View className="rounded-b-md" style={{ backgroundColor: "#FFD23F" }}>
+          <Text className="text-[10px] font-display-bold text-center" style={{ color: "#14163A" }}>{p.pts}</Text>
+        </View>
       </Pressable>
-    </View>
+    </Animated.View>
   );
 }

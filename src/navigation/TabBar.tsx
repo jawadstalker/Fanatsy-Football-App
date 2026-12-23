@@ -1,7 +1,9 @@
 import React from "react";
 import { View, Text, Pressable } from "react-native";
 import { BottomTabBarProps } from "@react-navigation/bottom-tabs";
-import { Shirt, Repeat2, Trophy, CalendarDays } from "lucide-react-native";
+import { Shirt, Repeat2, Trophy, CalendarDays, User } from "lucide-react-native";
+import Animated, { useAnimatedStyle, withSpring } from "react-native-reanimated";
+import { usePrefsStore } from "@/store/usePrefsStore";
 import { colors } from "@/theme/tokens";
 
 const ICONS: Record<string, typeof Shirt> = {
@@ -9,6 +11,7 @@ const ICONS: Record<string, typeof Shirt> = {
   Transfers: Repeat2,
   Fixtures: CalendarDays,
   League: Trophy,
+  Account: User,
 };
 
 const LABELS: Record<string, string> = {
@@ -16,9 +19,18 @@ const LABELS: Record<string, string> = {
   Transfers: "Market",
   Fixtures: "Fixtures",
   League: "Leagues",
+  Account: "Account",
 };
 
 export function TabBar({ state, navigation }: BottomTabBarProps) {
+  const motion = usePrefsStore((s) => s.motion);
+  const [width, setWidth] = React.useState(0);
+  const tabWidth = width / state.routes.length;
+  const indicator = useAnimatedStyle(() => {
+    const x = state.index * tabWidth;
+    return { transform: [{ translateX: motion ? withSpring(x, { damping: 16 }) : x }] };
+  }, [state.index, tabWidth, motion]);
+
   return (
     <View className="px-4 pt-2 pb-2" style={{ backgroundColor: colors.base }}>
       <View
@@ -33,6 +45,13 @@ export function TabBar({ state, navigation }: BottomTabBarProps) {
           elevation: 12,
         }}
       >
+        <View
+          style={{ position: "absolute", top: 6, bottom: 6, left: 6, right: 6 }}
+          onLayout={(e) => setWidth(e.nativeEvent.layout.width)}
+          pointerEvents="none"
+        >
+          <Animated.View className="rounded-2xl h-full" style={[{ width: tabWidth, backgroundColor: colors.turf }, indicator]} />
+        </View>
         {state.routes.map((route, index) => {
           const isActive = state.index === index;
           const Icon = ICONS[route.name] ?? Shirt;
@@ -42,7 +61,6 @@ export function TabBar({ state, navigation }: BottomTabBarProps) {
               key={route.key}
               onPress={() => navigation.navigate(route.name)}
               className="flex-1 items-center justify-center rounded-2xl py-2.5"
-              style={{ backgroundColor: isActive ? colors.turf : "transparent" }}
               accessibilityRole="tab"
               accessibilityState={{ selected: isActive }}
               accessibilityLabel={LABELS[route.name] ?? route.name}

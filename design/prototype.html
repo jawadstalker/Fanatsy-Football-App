@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Five League Fantasy</title>
+<meta name="claude:search" content="A clickable fantasy football app prototype. Open player cards, pick a captain, sign players from five European leagues, check a mini-league table and view a Pro plan. Animated indigo, green and yellow mobile design.">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,600;1,800&family=Barlow:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{box-sizing:border-box;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0);--bg:#1b1464;--panel:#2a2180;--deep:#110c45;--mute:#bdb8f0;--sun:#ffd23f;--hot:#ff4d6d;--ink:#fff;--on:#1b1464}
+:root[data-skin=night]{--bg:#07080d;--panel:#171a26;--deep:#10121b;--mute:#99a0b8;--sun:#5ef2c2;--on:#07080d}
+:root[data-skin=sunset]{--bg:#3b0d3f;--panel:#5a1a58;--deep:#2a062e;--mute:#e6b8de;--sun:#ff9f45;--on:#2a062e}
+:root[data-skin=day]{--bg:#f2f4ff;--panel:#fff;--deep:#e0e4fb;--mute:#545a85;--sun:#2f36c9;--ink:#14163a;--on:#fff}
+.field{display:block;margin-top:12px;color:var(--mute);font-size:13px}
+.field input,.field select{display:block;width:100%;margin-top:4px;padding:13px;border-radius:14px;border:2px solid transparent;background:var(--panel);color:var(--ink);font:400 16px Barlow,sans-serif}
+.field input:focus,.field select:focus{outline:0;border-color:var(--sun)}
+.link{display:block;margin:12px auto 0;color:var(--mute);text-decoration:underline}
+.err{color:var(--hot);min-height:20px;margin-top:10px;font-weight:600}
+.hero{text-align:center;padding:18px 0}.hero svg{width:88px}
+.sw{width:44px;height:26px;border-radius:99px;background:var(--deep);flex:none;transition:background .25s}
+.sw:after{content:"";position:absolute;width:20px;height:20px;border-radius:50%;background:var(--mute);top:3px;left:3px;transition:left .3s cubic-bezier(.3,1.5,.5,1),background .25s}
+.item[aria-checked=true] .sw{background:var(--sun)}.item[aria-checked=true] .sw:after{left:21px;background:var(--on)}
+.skins{display:flex;gap:8px;margin-top:8px}.skins button{flex:1;padding:12px 0;border-radius:14px;border:3px solid transparent;color:#fff}.skins [aria-pressed=true]{border-color:var(--sun);scale:1.05}
+h2{margin-top:18px}.calm *{transition:none!important;animation:none!important}
+*{box-sizing:inherit;margin:0;-webkit-tap-highlight-color:transparent}
+body{background:var(--bg);color:var(--ink);font:400 15px Barlow,system-ui,sans-serif;overflow-x:hidden}
+main{max-width:430px;margin:auto;padding:16px 14px 100px}
+h1,h2,b{font-family:'Barlow Condensed',Impact,sans-serif}
+h1{font-size:40px;font-style:italic;line-height:1}
+header{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+p,small{color:var(--mute)}
+button{font:600 14px Barlow,sans-serif;border:0;cursor:pointer;color:inherit;background:none;position:relative;transition:scale .15s,color .25s}
+button:active{scale:.93}button:focus-visible{outline:3px solid var(--sun)}
+.rip{position:absolute;border-radius:50%;background:#fff6;pointer-events:none;animation:rip .5s ease-out forwards}
+@keyframes rip{from{scale:0}to{scale:1;opacity:0}}
+.score{background:var(--sun);color:var(--on);border-radius:18px 4px;padding:2px 16px;text-align:center}.score b{font-size:36px}
+.stats{display:flex;background:var(--deep);border-radius:14px;padding:8px;text-align:center}.stats div{flex:1}.stats b{font-size:21px;display:block}
+.seg{display:flex;position:relative;background:var(--deep);border-radius:99px;padding:4px;margin:10px 0;overflow-x:auto;scrollbar-width:none}
+.seg button{flex:1 0 auto;padding:8px 10px;z-index:1;white-space:nowrap;font-size:13px}.seg button[aria-pressed=true]{color:var(--on)}
+.thumb{position:absolute;top:4px;bottom:4px;background:var(--sun);border-radius:99px;transition:left .35s cubic-bezier(.3,1.4,.5,1),width .35s}
+.pitch{background:repeating-linear-gradient(#14a85c 0 48px,#119a53 48px 96px);border:3px solid #fff8;border-radius:22px;padding:12px 2px;display:grid;gap:12px}
+.line{display:flex;justify-content:space-evenly}
+.pl{width:76px;color:var(--on);padding:0}
+.pl svg{width:42px;display:block;margin:0 auto -4px;position:relative;filter:drop-shadow(0 3px 0 #0003)}
+.pl span,.pl em{display:block;font-size:12px;font-style:normal;background:#fff;border-radius:6px 6px 0 0;white-space:nowrap;overflow:hidden;padding-top:2px}
+.pl em{background:var(--sun);border-radius:0 0 6px 6px}
+.pl i{position:absolute;right:8px;top:0;z-index:1;background:var(--hot);color:#fff;border-radius:50%;width:19px;line-height:19px;font-style:normal;font-size:12px}
+.item{display:flex;width:100%;text-align:left;align-items:center;gap:10px;background:var(--panel);border-radius:16px;padding:10px 12px;margin-top:8px}
+.item svg{width:34px}.item div{flex:1}.item small{display:block;font-weight:400}.item b{font-size:24px}
+.me{background:var(--hot)}.me small{color:#fff}
+.cta{width:100%;background:var(--sun);color:var(--on);border-radius:99px;padding:14px;margin-top:14px;font-size:17px;overflow:hidden}
+nav{position:fixed;bottom:0;left:0;right:0;background:var(--deep);padding:8px 8px calc(8px + env(safe-area-inset-bottom,0));border-radius:22px 22px 0 0;z-index:2}
+nav div{display:flex;max-width:430px;margin:auto;position:relative}
+nav button{flex:1;z-index:1;color:var(--mute);font-size:12px;padding:6px 0}
+nav svg{display:block;margin:auto;width:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+nav button[aria-current]{color:var(--on)}
+#shade{position:fixed;inset:0;background:#0009;opacity:0;pointer-events:none;transition:opacity .3s;z-index:3}
+#sheet{position:fixed;left:0;right:0;bottom:0;max-width:430px;margin:auto;background:var(--panel);border-radius:28px 28px 0 0;padding:20px 18px calc(22px + env(safe-area-inset-bottom,0));translate:0 110%;visibility:hidden;transition:translate .4s cubic-bezier(.2,1,.3,1),visibility .4s;z-index:4}
+.open #shade{opacity:1;pointer-events:auto}.open #sheet{translate:0;visibility:visible}
+.bar{height:8px;background:var(--deep);border-radius:9px;margin:4px 0 10px}.bar i{display:block;height:100%;border-radius:9px;background:var(--sun);width:0;transition:width .7s .15s}
+#toast{position:fixed;left:14px;right:14px;top:calc(10px + env(safe-area-inset-top,0px));max-width:400px;margin:auto;background:#fff;color:var(--on);font-weight:600;border-radius:14px;padding:12px;text-align:center;translate:0 -200%;transition:translate .4s cubic-bezier(.3,1.4,.5,1),visibility .4s;visibility:hidden;z-index:5}
+#toast.on{translate:0;visibility:visible}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<main id="app"></main>
+<nav><div id="nav"></div></nav>
+<div id="shade"></div>
+<section id="sheet" role="dialog" aria-modal="true" aria-label="Player details"></section>
+<div id="toast" role="status"></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/animejs/3.2.1/anime.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
+<script>
+const $=s=>document.querySelector(s),reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+let still=reduced,user=null,mode='login',prefs={skin:'indigo',deadline:true,injury:true,haptics:true,motion:true};
+try{const d=JSON.parse(localStorage.getItem('flf'));if(d){user=d.user;Object.assign(prefs,d.prefs)}}catch(e){}
+function save(){try{localStorage.setItem('flf',JSON.stringify({user,prefs}))}catch(e){}}
+function apply(){document.documentElement.dataset.skin=prefs.skin;still=reduced||!prefs.motion;document.body.classList.toggle('calm',!prefs.motion)}
+const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const field=(id,label,type,val='')=>`<label class="field">${label}<input id="${id}" type="${type}" value="${esc(val)}"></label>`;
+const toggle=(k,a,b)=>`<button class="item" role="switch" aria-checked="${prefs[k]}" data-toggle="${k}"><div>${a}<small>${b}</small></div><span class="sw"></span></button>`;
+function authView(){const up=mode==='signup';return`<div class="hero">${shirt('MCI')}<h1>Five League Fantasy</h1><p>One squad. Europe’s five big leagues.</p></div>${seg('auth',['Log in','Sign up'],up?'Sign up':'Log in')}${up?field('name','Manager name','text'):''}${field('email','Email','email')}${field('pass','Password (8 or more characters)','password')}<button class="link" data-eye>Show password</button>${up?'<label class="field"><input id="ok" type="checkbox" style="display:inline;width:auto"> I accept the terms and privacy policy</label>':''}<p class="err" id="err" role="alert"></p><button class="cta" data-submit>${up?'Create account':'Log in'}</button><button class="link" data-guest>Play as guest</button><p style="text-align:center;margin-top:12px"><small>Demo: do not use a real password. It is not sent or saved.</small></p>`}
+function submit(){const v=id=>($('#'+id)?.value||'').trim(),up=mode==='signup';
+const bad=up&&!v('name')?'Enter a manager name.':!/^\S+@\S+\.\S+$/.test(v('email'))?'Enter a valid email address.':v('pass').length<8?'Use at least 8 characters.':up&&!$('#ok').checked?'Accept the terms to continue.':'';
+if(bad){$('#err').textContent=bad;A({targets:'.cta',translateX:[0,-10,10,-5,5,0],duration:400,easing:'linear'});return}
+enter({name:v('name')||v('email').split('@')[0],email:v('email'),club:'LIV'})}
+function enter(u){user=u;save();tab='Squad';draw(1);navi();toast('Welcome, '+u.name);party()}
+function leave(){user=null;mode='login';save();close();draw(-1)}
+const C={ARS:['#e5253a','EPL'],LIV:['#c8102e','EPL'],MCI:['#6cc4f0','EPL'],RMA:['#f4f4ff','La Liga'],INT:['#1554c0','Serie A'],MIL:['#c4122f','Serie A'],BAY:['#d3103a','Bundesliga'],PSG:['#14245c','Ligue 1']};
+const P=s=>{const[n,c,pos,pts,price]=s.split(',');return{n,c,pos,pts:+pts,price:+price}};
+const squad='Alisson,LIV,GK,4,5.5;Van Dijk,LIV,DEF,6,6;Militão,RMA,DEF,5,5;Bastoni,INT,DEF,7,5.5;Bellingham,RMA,MID,9,10.5;Musiala,BAY,MID,8,9;Barcola,PSG,MID,6,7.5;Saka,ARS,MID,5,8.5;Haaland,MCI,FWD,12,14.5;Vinícius Jr,RMA,FWD,10,11;Lautaro,INT,FWD,7,9'.split(';').map(P);
+const market='Mbappé,RMA,FWD,11,15;Kane,BAY,FWD,13,13;Ødegaard,ARS,MID,7,8.5;Leão,MIL,FWD,8,8;Dembélé,PSG,MID,10,10.5'.split(';').map(P);
+const tabs={Squad:'M12 3l8 3v6c0 5-4 8-8 9-4-1-8-4-8-9V6z',Transfers:'M4 8h14l-4-4M20 16H6l4 4',League:'M7 4h10v5a5 5 0 01-10 0zM12 14v6M8 20h8',Account:'M12 12a4 4 0 100-8 4 4 0 000 8zM4 21c1-5 15-5 16 0',Pro:'M12 3l2.7 5.8 6.3.7-4.7 4.3 1.3 6.2-5.6-3.2L6.4 20l1.3-6.2L3 9.500l6.300-.7z'};
+let tab='Squad',cap='Haaland',bank=4,view='Pitch',filter='All',shown=0,timer,opener;
+const shirt=c=>`<svg viewBox="0 0 40 36" aria-hidden="true"><path fill="${C[c][0]}" stroke="#fff" stroke-width="2" d="M13 2 2 9l5 9 4-2v18h18V16l4 2 5-9-11-7q-7 8-14 0z"/></svg>`;
+const pts=p=>p.pts*(p.n===cap?2:1);
+const seg=(key,list,on)=>`<div class="seg"><span class="thumb"></span>${list.map(x=>`<button data-${key}="${x}" aria-pressed="${x===on}">${x}</button>`).join('')}</div>`;
+const row=(p,attr)=>`<button class="item" ${attr}>${shirt(p.c)}<div>${p.n}<small>${C[p.c][1]}, ${p.pos}, €${p.price}m</small></div><b>${pts(p)}</b></button>`;
+const views={
+Squad:()=>`<header><div><h1>Your XI</h1><p id="clock"></p></div><div class="score"><b id="score">0</b><div>points</div></div></header><div class="stats"><div><b>€${bank.toFixed(1)}m</b><small>bank</small></div><div><b>€${squad.reduce((s,p)=>s+p.price,0).toFixed(1)}m</b><small>XI value</small></div><div><b>${cap}</b><small>captain</small></div></div>${seg('view',['Pitch','List'],view)}<div class="stage">${view==='Pitch'?`<div class="pitch">${['FWD','MID','DEF','GK'].map(r=>`<div class="line">${squad.filter(p=>p.pos===r).map(p=>`<button class="pl pop" data-player="${p.n}">${p.n===cap?'<i>C</i>':''}${shirt(p.c)}<span>${p.n}</span><em>${pts(p)}</em></button>`).join('')}</div>`).join('')}</div>`:squad.map(p=>row(p,`data-player="${p.n}"`)).join('')}</div>`,
+Transfers:()=>`<h1>Transfers</h1><p>Bank €${bank.toFixed(1)}m. Tap a player to sign him.</p>${seg('filter',['All','EPL','La Liga','Serie A','Bundesliga','Ligue 1'],filter)}<div class="stage">${market.filter(p=>filter==='All'||C[p.c][1]===filter).map(p=>row(p,`data-buy="${p.n}"`)).join('')||'<p>No players from this league in the demo.</p>'}</div>`,
+League:()=>`<h1>Friends League</h1><p>Sample table. Invite code GOAL26</p>${['Sara,412','You,398','Reza,371','Jonas,344'].map((s,i)=>{const[n,v]=s.split(',');return`<div class="item ${n==='You'?'me':''}"><b>${i+1}</b><div>${n}<small>season total</small></div><b>${v}</b></div>`}).join('')}<button class="cta" data-say="Invite code GOAL26 is ready to share.">Invite a friend</button>`,
+Account:()=>`<header><div><h1>${esc(user.name)}</h1><p>${esc(user.email||'Guest, progress stays on this device')}</p></div>${shirt(user.club)}</header><h2>Profile</h2>${field('uname','Manager name','text',user.name)}<label class="field">Favourite club<select id="club">${Object.keys(C).map(c=>`<option ${c===user.club?'selected':''}>${c}</option>`).join('')}</select></label><button class="cta" data-profile>Save profile</button><h2>Theme</h2><div class="skins">${[['indigo','#1b1464'],['night','#07080d'],['sunset','#7a2368'],['day','#8a93c9']].map(([k,c])=>`<button style="background:${c}" data-skin-pick="${k}" aria-pressed="${prefs.skin===k}">${k[0].toUpperCase()+k.slice(1)}</button>`).join('')}</div><h2>Settings</h2>${toggle('deadline','Deadline reminders','Before each gameweek')}${toggle('injury','Injury news','Players in your squad')}${toggle('haptics','Vibration','On tap, where supported')}${toggle('motion','Animations','Movement and confetti')}<button class="item" data-logout><div>Log out</div></button><button class="link" data-delete>Delete account</button>`,
+Pro:()=>`<h1>Go Pro</h1><p>The game stays free. Pro adds insight, never extra points.</p>${['Player comparison,Form and fixtures side by side','Deadline alerts,Injuries and line-up news','Big private leagues,Badges and season history','No ads,A clean screen all season'].map(s=>{const[a,b]=s.split(',');return`<div class="item"><b>✓</b><div>${a}<small>${b}</small></div></div>`}).join('')}<button class="cta" data-say="Demo only. Nothing is charged.">Season pass €14.99</button>`};
+function A(o){if(window.anime&&!still)anime(o)}
+function thumbs(from){const t=$('#app .thumb');if(!t)return;const at=b=>{t.style.left=b.offsetLeft+'px';t.style.width=b.offsetWidth+'px'};const on=$('.seg [aria-pressed=true]'),old=from&&$(`.seg [aria-pressed][data-view="${from}"],.seg [data-filter="${from}"]`);if(old){at(old);t.offsetWidth}at(on);t.parentNode.scrollLeft=on.offsetLeft-90}
+function navi(){if(!user)return;const i=Object.keys(tabs).indexOf(tab);$('#nav .thumb').style.cssText=`left:${i*20+1}%;width:18%;top:0;bottom:0;border-radius:16px`;document.querySelectorAll('#nav button').forEach(b=>b.dataset.tab===tab?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));A({targets:'#nav [aria-current] svg',translateY:[0,-6,0],scale:[1,1.25,1],duration:450,easing:'easeInOutQuad'})}
+function count(){const e=$('#score');if(!e)return;const to=squad.reduce((s,p)=>s+pts(p),0),o={v:shown};shown=to;e.textContent=to;A({targets:o,v:to,round:1,duration:800,easing:'easeOutExpo',update:()=>e.textContent=o.v})}
+const end=Date.now()+(2*86400+5*3600)*1000;
+function clock(){const e=$('#clock');if(!e)return;const s=Math.max(0,(end-Date.now())/1000|0);e.textContent=`Demo deadline: ${s/86400|0}d ${s%86400/3600|0}h ${s%3600/60|0}m ${s%60}s`}
+function draw(dir=0,from){$('nav').hidden=!user;$('#app').innerHTML=user?views[tab]():authView();thumbs(from);count();clock();
+if(dir)A({targets:'#app',translateX:[50*dir,0],opacity:[0,1],duration:380,easing:'easeOutCubic'});
+A({targets:'.item',translateY:[18,0],opacity:[0,1],delay:(e,i)=>i*45,duration:350,easing:'easeOutCubic'});
+A({targets:'.pop',scale:[0,1],delay:(e,i)=>i*40,duration:450,easing:'easeOutBack'})}
+function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(timer);timer=setTimeout(()=>t.classList.remove('on'),2200)}
+function party(){if(window.confetti&&!still)confetti({particleCount:80,spread:80,origin:{y:.7},colors:['#ffd23f','#ff4d6d','#ffffff','#14a85c'],disableForReducedMotion:true})}
+function sheet(p,buy){opener=document.activeElement;const out=buy&&squad.filter(x=>x.pos===p.pos).sort((a,b)=>a.pts-b.pts)[0];
+$('#sheet').innerHTML=`<header><div><h1>${p.n}</h1><p>${C[p.c][1]}, ${p.pos}, €${p.price}m</p></div><button data-close>Close</button></header><small>Gameweek points: ${p.pts}</small><div class="bar"><i data-w="${p.pts/13*100}"></i></div><small>Price: €${p.price}m</small><div class="bar"><i data-w="${p.price/15*100}"></i></div>${buy?`<p>${out.n} leaves your XI for €${out.price}m.</p><button class="cta" data-confirm="${p.n}">Sign ${p.n}</button>`:`<button class="cta" data-cap="${p.n}">${p.n===cap?'Already captain':'Make captain'}</button>`}`;
+document.body.classList.add('open');$('#sheet').offsetWidth;document.querySelectorAll('.bar i').forEach(i=>i.style.width=i.dataset.w+'%');setTimeout(()=>$('#sheet [data-close]').focus(),80)}
+function close(){document.body.classList.remove('open');opener&&opener.isConnected&&opener.focus()}
+$('#nav').innerHTML='<span class="thumb"></span>'+Object.entries(tabs).map(([k,d])=>`<button data-tab="${k}"><svg viewBox="0 0 24 24"><path d="${d}"/></svg>${k}</button>`).join('');
+addEventListener('pointerdown',e=>{const b=e.target.closest('button');if(!b||still)return;const r=b.getBoundingClientRect(),s=Math.max(r.width,r.height)*2,i=document.createElement('span');i.className='rip';i.style.cssText=`width:${s}px;height:${s}px;left:${e.clientX-r.left-s/2}px;top:${e.clientY-r.top-s/2}px`;const o=b.style.overflow;b.style.overflow='hidden';b.append(i);setTimeout(()=>{i.remove();b.style.overflow=o},500)});
+addEventListener('click',e=>{if(e.target.id==='shade')return close();const b=e.target.closest('button');if(!b)return;const d=b.dataset,keys=Object.keys(tabs);prefs.haptics&&navigator.vibrate&&navigator.userActivation?.hasBeenActive&&navigator.vibrate(8);
+if(d.tab&&d.tab!==tab){const dir=Math.sign(keys.indexOf(d.tab)-keys.indexOf(tab));tab=d.tab;close();scrollTo(0,0);navi();draw(dir)}
+if(d.view&&d.view!==view){const f=view;view=d.view;draw(0,f)}
+if(d.filter&&d.filter!==filter){const f=filter;filter=d.filter;draw(0,f)}
+if(d.player)sheet(squad.find(p=>p.n===d.player));
+if(d.buy)sheet(market.find(p=>p.n===d.buy),true);
+if('close' in d)close();
+if(d.cap){const changed=cap!==d.cap;cap=d.cap;close();draw();if(changed){toast(cap+' is your captain. Double points.');party();A({targets:'.score',scale:[1.3,1],rotate:[-10,0],duration:900})}}
+if(d.confirm){const i=market.findIndex(p=>p.n===d.confirm),p=market[i],out=squad.filter(x=>x.pos===p.pos).sort((a,b)=>a.pts-b.pts)[0],left=bank+out.price-p.price;
+if(left<0){toast(`You need €${(-left).toFixed(1)}m more.`);A({targets:'#sheet',translateX:[0,-12,12,-6,6,0],duration:420,easing:'linear'})}
+else{bank=left;squad[squad.indexOf(out)]=p;market[i]=out;if(cap===out.n)cap=p.n;close();draw();toast(`Signed ${p.n}, sold ${out.n}.`);party()}}
+if(d.auth){const m=d.auth==='Sign up'?'signup':'login';if(m!==mode){mode=m;draw(0)}}
+if('eye' in d){const p=$('#pass'),hide=p.type==='password';p.type=hide?'text':'password';b.textContent=hide?'Hide password':'Show password'}
+if('submit' in d)submit();
+if('guest' in d)enter({name:'Guest',email:'',club:'LIV'});
+if('profile' in d){const n=$('#uname').value.trim();if(!n)toast('Enter a manager name.');else{user.name=n;user.club=$('#club').value;save();draw();toast('Profile saved')}}
+if(d.skinPick){prefs.skin=d.skinPick;apply();save();document.querySelectorAll('[data-skin-pick]').forEach(x=>x.setAttribute('aria-pressed',x===b))}
+if(d.toggle){const k=d.toggle;prefs[k]=!prefs[k];apply();save();b.setAttribute('aria-checked',prefs[k])}
+if('logout' in d)leave();
+if('delete' in d){$('#sheet').innerHTML='<h1>Delete account?</h1><p>This removes your profile from this device.</p><button class="cta" data-wipe>Delete account</button><button class="link" data-close>Keep account</button>';document.body.classList.add('open')}
+if('wipe' in d){leave();toast('Account deleted')}
+if(d.say){toast(d.say);party()}});
+addEventListener('keydown',e=>{if(e.key==='Enter'&&!user&&e.target.tagName==='INPUT')submit();if(e.key==='Escape')close()});
+setInterval(clock,1000);apply();draw();navi();
+</script>
+</body>
+</html>
