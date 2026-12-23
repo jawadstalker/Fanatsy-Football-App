@@ -32,4 +32,8 @@ export function me(token: string): Promise<BackendUser> {
   return request("/api/auth/me", {}, token);
 }
 
+export function deleteAccount(token: string): Promise<void> {
+  return request("/api/auth/me", { method: "DELETE" }, token);
+}
+
 export { AuthError };

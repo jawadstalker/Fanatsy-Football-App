@@ -168,6 +168,23 @@ router.post("/login", (req, res) => {
   res.json(publicUser(user, token));
 });
 
+// Required by the app stores: removes the account, its sessions and its league teams.
+router.delete("/me", (req, res) => {
+  const user = getUserFromToken(bearerToken(req));
+  if (!user) return res.status(401).json({ error: "Unauthorized" });
+  const db = readDb();
+  delete db.users?.[user.id];
+  for (const [token, session] of Object.entries(db.sessions ?? {})) {
+    if (session.userId === user.id) delete db.sessions![token];
+  }
+  const teams = (db.teams ?? {}) as Record<string, { userId?: string }>;
+  for (const [id, team] of Object.entries(teams)) {
+    if (team.userId === user.id) delete teams[id];
+  }
+  writeDb(db);
+  res.status(204).end();
+});
+
 router.get("/me", (req, res) => {
   const token = bearerToken(req);
   const user = getUserFromToken(token);

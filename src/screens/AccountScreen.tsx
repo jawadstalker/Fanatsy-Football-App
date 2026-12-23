@@ -1,5 +1,5 @@
 import React from "react";
-import { ScrollView, View, Text, Pressable, Switch } from "react-native";
+import { ScrollView, View, Text, Pressable, Switch, Alert } from "react-native";
 import Animated, { FadeInDown } from "react-native-reanimated";
 import { AuthForm } from "@/components/AuthForm";
 import { useAuthStore } from "@/store/useAuthStore";
@@ -8,10 +8,16 @@ import { THEMES, ThemeName } from "@/theme/themes";
 import { colors } from "@/theme/tokens";
 
 export function AccountScreen() {
-  const { token, username, loading, error, login, register, logout } = useAuthStore();
+  const { token, username, loading, error, login, register, logout, deleteAccount } = useAuthStore();
   const { theme, motion, setTheme, toggleMotion } = usePrefsStore();
   const [mode, setMode] = React.useState<"login" | "register">("login");
   const enter = (delay: number) => (motion ? FadeInDown.delay(delay) : undefined);
+
+  const confirmDelete = () =>
+    Alert.alert("Delete account?", "Your account and league teams will be permanently removed.", [
+      { text: "Keep account", style: "cancel" },
+      { text: "Delete account", style: "destructive", onPress: deleteAccount },
+    ]);
 
   return (
     <ScrollView className="flex-1" contentContainerStyle={{ paddingVertical: 20 }} keyboardShouldPersistTaps="handled">
@@ -19,9 +25,15 @@ export function AccountScreen() {
 
       <Animated.View entering={enter(0)}>
         {token ? (
-          <Pressable onPress={logout} className="mx-5 p-4 rounded-2xl bg-surface">
-            <Text className="font-body-medium text-ink">Log out</Text>
-          </Pressable>
+          <View className="mx-5">
+            <Pressable onPress={logout} className="p-4 rounded-2xl bg-surface">
+              <Text className="font-body-medium text-ink">Log out</Text>
+            </Pressable>
+            <Pressable onPress={confirmDelete} className="p-3 items-center">
+              <Text className="text-xs font-body underline" style={{ color: colors.danger }}>Delete account</Text>
+            </Pressable>
+            {error ? <Text className="text-xs font-body" style={{ color: colors.danger }}>{error}</Text> : null}
+          </View>
         ) : (
           <View>
             <AuthForm mode={mode} loading={loading} error={error} onSubmit={mode === "login" ? login : register} />

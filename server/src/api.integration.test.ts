@@ -102,4 +102,10 @@ test("HTTP API integration: health, auth, league lifecycle and guarded squad act
   const standings = await standingsResponse.json() as Array<{ id: string }>;
   assert.equal(standings.length, 1);
   assert.equal(standings[0].id, team.id);
+
+  const removed = await fetch(`${baseUrl}/api/auth/me`, { method: "DELETE", headers: authHeaders });
+  assert.equal(removed.status, 204);
+  assert.equal((await fetch(`${baseUrl}/api/auth/me`, { headers: authHeaders })).status, 401);
+  const after = await fetch(`${baseUrl}/api/leagues/${league.code}/standings`);
+  assert.deepEqual(await after.json(), []);
 });

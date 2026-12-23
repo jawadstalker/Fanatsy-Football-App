@@ -105,8 +105,8 @@ export function SquadScreen() {
       <View className="px-4 mb-2">
         <Text className="text-[10px] font-body text-muted">
           {lastSuccessfulSync
-            ? "Fixture points updated at " + lastSuccessfulSync.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) + " · not official live FPL points"
-            : "Fixture-based points · not official live FPL points"}
+            ? "Fixture points updated at " + lastSuccessfulSync.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) + ""
+            : "Fixture-based points"}
         </Text>
       </View>
 
